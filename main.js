@@ -18,6 +18,9 @@ function route() {
   current = view;
   $$('.view').forEach(v => v.classList.toggle('show', v.id === 'view-' + view));
   document.title = $('#view-' + view).dataset.title;
+  const shown = $('#view-' + view);
+  $('#prog').style.setProperty('--pc', view === 'home' ? '' : getComputedStyle(shown).getPropertyValue('--accent'));
+  reveal(shown);
   const target = view === 'home' ? id && document.getElementById(id) : part && document.getElementById(id + '-' + part);
   if (target) target.scrollIntoView({ behavior: changed || still ? 'instant' : 'smooth' });
   else scrollTo({ top: 0, behavior: 'instant' });
@@ -26,6 +29,8 @@ function route() {
 
 /* ── 스크롤: 목차에서 지금 읽는 부분 표시 ── */
 function onScroll() {
+  const max = document.documentElement.scrollHeight - innerHeight;
+  $('#prog').style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
   const view = $('.view.case.show');
   if (!view) return;
   const secs = $$('.doc > section', view);
@@ -46,33 +51,74 @@ function setTheme(t, save) {
   if (save) try { localStorage.setItem('theme', t); } catch (e) {}
 }
 setTheme(document.documentElement.dataset.theme || (sysDark.matches ? 'dark' : 'light'));
-themeBtn.onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+themeBtn.onclick = () => {
+  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  const shown = $('.view.case.show');
+  if (shown) $('#prog').style.setProperty('--pc', getComputedStyle(shown).getPropertyValue('--accent'));
+};
+requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.add('ready')));
 sysDark.addEventListener('change', e => {
   let saved = null;
   try { saved = localStorage.getItem('theme'); } catch (err) {}
   if (!saved) setTheme(e.matches ? 'dark' : 'light');
 });
 
-/* ── 첫 화면 영상 ── */
+/* ── 첫 화면 영상: 7초마다 다음 영상으로 넘어가고, 탭 위의 선이 남은 시간을 보여 줍니다 ── */
 const reels = $$('[data-reel]');
-let paused = still;
+const tabs = $$('[data-go]');
+const reelBox = $('.reel');
+let paused = still, shownReel = 0;
 function reel(n) {
+  shownReel = n;
   reels.forEach((v, i) => {
     v.classList.toggle('on', i === n);
     if (i === n && !paused) play(v); else v.pause();
   });
-  $$('[data-go]').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
+  tabs.forEach((b, i) => {
+    b.setAttribute('aria-pressed', i === n);
+    b.classList.remove('run');
+  });
+  void tabs[n].offsetWidth;           // 애니메이션을 처음부터 다시 시작
+  tabs[n].classList.add('run');
 }
-$$('[data-go]').forEach(b => b.onclick = () => reel(+b.dataset.go));
-$('#pause').onclick = e => {
-  paused = !paused;
-  e.target.textContent = paused ? '영상 재생하기' : '영상 멈추기';
-  const v = $('.hero-media .on');
-  paused ? v.pause() : v.play().catch(() => {});
-};
-if (still) $('#pause').textContent = '영상 재생하기';
+tabs.forEach((b, i) => {
+  b.onclick = () => reel(i);
+  b.addEventListener('animationend', () => { if (!paused) reel((i + 1) % tabs.length); });
+});
+function setPaused(p) {
+  paused = p;
+  reelBox.classList.toggle('paused', p);
+  $('#pause').textContent = p ? '영상 재생하기' : '영상 멈추기';
+  $('#pause').setAttribute('aria-pressed', p);
+  const v = reels[shownReel];
+  p ? v.pause() : play(v);
+}
+$('#pause').onclick = () => setPaused(!paused);
+/* 첫 화면이 안 보이면 영상과 타이머를 쉬게 합니다 */
+new IntersectionObserver(([e]) => {
+  if (paused) return;
+  reelBox.classList.toggle('paused', !e.isIntersecting);
+  e.isIntersecting ? play(reels[shownReel]) : reels[shownReel].pause();
+}).observe($('.hero-media'));
 reels[0].currentTime = 8.5;   // 스킬이 나오는 장면부터 시작
 reel(0);
+setPaused(still);
+
+/* ── 스크롤하면 내용이 아래에서 올라오며 나타납니다 ── */
+const rvSel = '.hero-copy > *, .hero-reel, .about-text > *, .points li, .card, #projects > h2, .feature, .mini, #skills > h2, .net-lead, .stack > div, .contact h2, .contact .btns, .case-head > *, .doc > section > *';
+const rvObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); }
+}), { rootMargin: '0px 0px -8% 0px' });
+function reveal(root) {
+  if (still) return;
+  $$(rvSel, root).forEach(el => {
+    if (el.classList.contains('rv')) return;
+    const sib = [...el.parentElement.children].filter(c => c.matches(rvSel));
+    el.style.setProperty('--d', Math.min(sib.indexOf(el), 4) * 0.07 + 's');
+    el.classList.add('rv');
+    rvObs.observe(el);
+  });
+}
 
 /* ── 본문 영상: 화면에 보일 때만 재생, 누르면 멈춤 ── */
 const seen = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
@@ -106,6 +152,21 @@ const bindVideo = b => b.onclick = () => {
 };
 $$('.yt').forEach(bindVideo);
 
+/* ── 공격 흐름: 보이는 동안 다섯 단계를 차례로 켭니다 ── */
+function runPipe(list) {
+  const items = $$('li', list);
+  let i = -1, timer = null;
+  const step = () => {
+    i = (i + 1) % (items.length + 1);
+    items.forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('done', k < i); });
+  };
+  new IntersectionObserver(([e]) => {
+    clearInterval(timer);
+    if (e.isIntersecting && !still) timer = setInterval(step, 900);
+  }, { threshold: .5 }).observe(list);
+}
+$$('.pipe').forEach(runPipe);
+
 /* ── 핵심만 보기 팝업: 카드와 상세 페이지의 내용을 그대로 가져다 씁니다 ── */
 const pop = $('#pop');
 const order = $$('[data-pop]').map(b => b.dataset.pop);
@@ -121,8 +182,10 @@ function openPop(id) {
     <div class="btns"><a class="btn main" href="#${id}">전체 과정 보기</a><button type="button" class="btn" data-next>다음: ${name(next)}</button></div></div>`;
   const media = $('.shot, .pipe', card).cloneNode(true);
   $('.pop-media').append(media);
+  if (media.matches('.pipe')) runPipe(media);
   if (media.matches('.yt')) { bindVideo(media); const v = $('video', media); if (v) { v.muted = true; play(v); } }
   $('.pop-body').append($('#view-' + id + ' .psr').cloneNode(true), $('.facts', card).cloneNode(true), $('.chips', card).cloneNode(true));
+  $$('.rv', pop).forEach(e => e.classList.remove('rv', 'in'));
   $('.pop-x').onclick = () => pop.close();
   $('[data-next]').onclick = () => openPop(next);
   $('a.btn', pop).onclick = () => pop.close();
@@ -158,8 +221,8 @@ function pool() {
 function draw(shape) {
   const d = +dist.value, bx = 70, y = 135, px = bx + 26 + d * 36;
   $('#distv').textContent = d.toFixed(1);
-  $('#boss').setAttribute('transform', `translate(${bx} ${y})`);
-  $('#player').setAttribute('transform', `translate(${px} ${y})`);
+  $('#boss').style.transform = `translate(${bx}px, ${y}px)`;
+  $('#player').style.transform = `translate(${px}px, ${y}px)`;
   $('#tele').innerHTML = {
     fan: `<path d="M${bx} ${y}L${bx + 92} ${y - 52}A106 106 0 0 1 ${bx + 92} ${y + 52}Z"/>`,
     line: `<rect x="${bx}" y="${y - 15}" width="${Math.max(95, px - bx + 25)}" height="30"/>`,
@@ -191,6 +254,9 @@ $('#think').onclick = () => {
   }
   $('#say').textContent = text;
   draw(shape);
+  const demo = $('#demo');
+  demo.classList.add('think');
+  setTimeout(() => demo.classList.remove('think'), 350);
 };
 draw();
 
