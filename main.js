@@ -63,48 +63,70 @@ sysDark.addEventListener('change', e => {
   if (!saved) setTheme(e.matches ? 'dark' : 'light');
 });
 
-/* ── 첫 화면 배경: 플레이 영상 3:08–3:33(보스1 사망 → 보스2 등장)을 소리 없이 반복 ──
-   YouTube를 못 쓰는 곳(파일로 열기, 미리보기 창)에서는 assets의 짧은 영상이 대신 나옵니다 */
-const HERO = { id: 'B68eSuKJCgo', start: 188, end: 213 };
+/* ── YouTube 구간 반복: 첫 화면 배경과 VANTA 카드가 같은 방식을 씁니다 ──
+   화면에 보일 때만 재생하고, 끝나기 직전에 시작점으로 되돌려 YouTube 종료 화면이 보이지 않게 합니다.
+   YouTube를 못 쓰는 곳(파일로 열기, 미리보기 창)에서는 썸네일 이미지가 그대로 보입니다 */
+const canYT = location.protocol.startsWith('http') && !still;
+const loops = [];
+let paused = still, ytReady = false;
+function loopWanted(L) { return L.visible && !(vd && vd.open) && (!L.hero || !paused); }
+function loopSync(L) {
+  if (!L.player || !L.player.playVideo) return;
+  loopWanted(L) ? L.player.playVideo() : L.player.pauseVideo();
+}
+function loopCreate(L) {
+  if (L.player || !ytReady) return;
+  const target = L.hero ? $('#hero-yt') : L.box.appendChild(document.createElement('div'));
+  L.player = new YT.Player(target, {
+    videoId: L.id,
+    host: 'https://www.youtube-nocookie.com',
+    playerVars: { autoplay: 0, mute: 1, controls: 0, start: L.start, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0 },
+    events: {
+      onReady: e => { e.target.mute(); loopSync(L); },
+      onStateChange: e => {
+        clearInterval(L.timer);
+        if (e.data === YT.PlayerState.PLAYING) {
+          L.box.classList.add(L.hero ? 'yt-on' : 'on');
+          L.timer = setInterval(() => {
+            const t = e.target.getCurrentTime();
+            if (t >= L.end - .3 || t < L.start - 1) e.target.seekTo(L.start, true);
+          }, 200);
+        }
+        if (e.data === YT.PlayerState.ENDED) e.target.seekTo(L.start, true);
+      },
+      onError: () => L.box.classList.remove('on', 'yt-on'),
+    },
+  });
+}
+const loopSeen = new IntersectionObserver(es => es.forEach(e => {
+  const L = loops.find(l => l.box === e.target);
+  L.visible = e.isIntersecting;
+  L.player ? loopSync(L) : L.visible && loopCreate(L);
+}), { threshold: .25 });
+function addLoop(box, id, start, end, hero) {
+  const L = { box, id, start: +start, end: +end, hero, visible: false, player: null, timer: 0 };
+  loops.push(L);
+  if (canYT) loopSeen.observe(box);
+}
+/* 첫 화면: 플레이 영상 3:08–3:33, 보스1 사망 → 보스2 등장 */
 const heroBox = $('.hero-media');
-const heroFallback = $('video', heroBox);
-let paused = still, heroYT = null, heroOn = true;
-function heroPlay() {
-  if (paused || !heroOn) return;
-  if (heroYT && heroYT.playVideo) heroYT.playVideo(); else play(heroFallback);
-}
-function heroStop() {
-  if (heroYT && heroYT.pauseVideo) heroYT.pauseVideo();
-  heroFallback.pause();
-}
+addLoop(heroBox, 'B68eSuKJCgo', 188, 213, true);
+/* VANTA 카드와 상세 페이지 머리: 3:42–3:54, 보스2 스킬 */
+$$('.yt-loop[data-loop]').forEach(el => { const [id, a, b] = el.dataset.loop.split(','); addLoop(el, id, a, b, false); });
+function heroPlay() { loops.forEach(loopSync); }
+function heroStop() { loops.forEach(L => L.player && L.player.pauseVideo && L.player.pauseVideo()); }
 function setPaused(p) {
   paused = p;
   $('#pause').textContent = p ? '영상 재생하기' : '영상 멈추기';
   $('#pause').setAttribute('aria-pressed', p);
-  p ? heroStop() : heroPlay();
+  loopSync(loops[0]);
 }
 $('#pause').onclick = () => setPaused(!paused);
-new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; heroOn ? heroPlay() : heroStop(); }).observe(heroBox);
 setPaused(still);
-if (location.protocol.startsWith('http') && !still) {
-  window.onYouTubeIframeAPIReady = () => {
-    heroYT = new YT.Player('hero-yt', {
-      videoId: HERO.id,
-      host: 'https://www.youtube-nocookie.com',
-      playerVars: { autoplay: 1, mute: 1, controls: 0, start: HERO.start, end: HERO.end, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, modestbranding: 1 },
-      events: {
-        onReady: e => { e.target.mute(); if (!paused && heroOn) e.target.playVideo(); },
-        onStateChange: e => {
-          if (e.data === YT.PlayerState.PLAYING) { heroBox.classList.add('yt-on'); heroFallback.pause(); }
-          if (e.data === YT.PlayerState.ENDED) e.target.seekTo(HERO.start, true);
-        },
-        onError: () => heroBox.classList.remove('yt-on'),
-      },
-    });
-  };
+if (canYT) {
+  window.onYouTubeIframeAPIReady = () => { ytReady = true; loops.forEach(L => L.visible && loopCreate(L)); };
   const tag = document.createElement('script');
   tag.src = 'https://www.youtube.com/iframe_api';
-  tag.onerror = () => {};
   document.head.append(tag);
 }
 

@@ -63,11 +63,11 @@ code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.86em
 /* 첫 화면: 보스2 등장 연출이 배경으로 반복 재생. 테마와 상관없이 어두운 화면 위에 밝은 글자 */
 .hero{position:relative;min-height:min(94svh,880px);display:flex;flex-direction:column;justify-content:flex-end;padding:130px 0 0;color:#f2efe8;background:#0b0b0a;overflow:hidden;isolation:isolate}
 .hero-media{position:absolute;inset:61px 0 0;z-index:-1;overflow:hidden;container-type:size}
-.hero-media video,#hero-yt,.hero-media iframe{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;object-fit:cover;pointer-events:none}
-.hero-media video{image-rendering:pixelated;transition:opacity .8s}
-#hero-yt,.hero-media iframe{opacity:0;transition:opacity 1.2s}
+.hero-still,#hero-yt,.hero-media iframe{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);border:0;object-fit:cover;pointer-events:none}
+.hero-still{object-fit:cover;transition:opacity .8s}
+#hero-yt,.hero-media iframe{opacity:0;transition:opacity 1.2s;scale:1.22}
 .yt-on #hero-yt,.yt-on iframe{opacity:1}
-.yt-on video{opacity:0}
+.yt-on .hero-still{opacity:0}
 .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgb(8 8 7/.88) 0,rgb(8 8 7/.6) 38%,rgb(8 8 7/.12) 72%),linear-gradient(0deg,rgb(8 8 7/.85) 0,transparent 42%)}
 .hero .role{font-weight:500;font-size:17px;color:rgb(242 239 232/.72)}
 .hero h1{font-size:clamp(56px,9vw,112px);font-weight:800;line-height:1.02;letter-spacing:-.04em;margin:8px 0 22px -.03em;text-shadow:0 2px 24px rgb(0 0 0/.35)}
@@ -232,6 +232,53 @@ summary:hover{color:var(--accent)}
 details>.scroll{margin:0;padding:0 16px 10px}
 details>pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0 4px 4px}
 
+/* 카드 속 YouTube 반복 재생: 썸네일 위에 소리 없이 겹쳐 재생 */
+.yt-loop{position:absolute;inset:0;overflow:hidden;pointer-events:none;container-type:size}
+.yt-loop iframe{position:absolute;left:50%;top:50%;width:max(100cqw,177.78cqh);height:max(100cqh,56.25cqw);transform:translate(-50%,-50%);scale:1.22;border:0;opacity:0;transition:opacity .8s}
+.yt-loop.on iframe{opacity:1}
+.shot.yt{position:relative}
+.yt img{aspect-ratio:16/9;object-fit:cover}
+
+/* 그림 대신 만든 도식: 테마 색을 따라갑니다 */
+.dia{margin:24px 0}
+.flowchart{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:center}
+.node{border:1px solid var(--line-strong);border-radius:6px;padding:14px 12px;text-align:center;background:var(--bg)}
+.node b{display:block;font-weight:700;font-size:15.5px;font-family:ui-monospace,Consolas,monospace;letter-spacing:-.02em}
+.node small{display:block;color:var(--dim);font-size:13.5px;line-height:1.5;margin-top:4px}
+.node small code{font-size:12.5px}
+.node.main{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.node.asset{grid-column:3;grid-row:2;border-style:dashed;background:color-mix(in srgb,var(--accent) 6%,var(--bg));position:relative}
+.node.asset::before{content:"";position:absolute;left:50%;top:-13px;height:12px;border-left:1px dashed var(--line-strong)}
+.arrow{width:22px;height:1px;background:var(--line-strong);position:relative}
+.arrow::after{content:"";position:absolute;right:-1px;top:-4px;border-left:7px solid var(--line-strong);border-block:4.5px solid transparent}
+.decal-pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.decal-pair>div{border:1px solid var(--line);border-radius:6px;padding:12px 14px 6px}
+.decal-t{font-weight:600;font-size:14.5px;margin-bottom:6px}
+.decal svg{width:100%;height:auto;display:block}
+.decal .ground{fill:var(--panel);stroke:var(--line-strong)}
+.decal .box{fill:color-mix(in srgb,var(--accent) 10%,transparent);stroke:var(--accent);stroke-dasharray:5 4}
+.decal .box.bad{stroke:var(--dim)}
+.decal .mark{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round}
+.decal .origin{fill:var(--text)}
+.decal .hero{fill:var(--dim);opacity:.6}
+.decal text{fill:var(--dim);font-size:12px;font-family:inherit}
+.repro{margin:22px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:15px}
+.repro-row{display:grid;grid-template-columns:1.7fr .8fr .8fr;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.repro-row:first-child{border-top:0}
+.repro-row.head{color:var(--dim);font-size:13.5px;background:var(--panel)}
+.repro-row.bad{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.repro .ok{font-weight:600}
+.repro .ng{font-weight:700;color:var(--accent)}
+@media(max-width:700px){
+  .flowchart{grid-template-columns:1fr}
+  .arrow{width:1px;height:18px;justify-self:center}
+  .arrow::after{right:-4px;top:auto;bottom:-1px;border-top:7px solid var(--line-strong);border-left:4.5px solid transparent;border-right:4.5px solid transparent;border-bottom:0}
+  .node.asset{grid-column:1;grid-row:auto}
+  .node.asset::before{display:none}
+  .decal-pair{grid-template-columns:1fr}
+  .repro-row{grid-template-columns:1.4fr .9fr .9fr;padding:10px 12px;font-size:14px}
+}
+
 /* 플레이 영상 팝업 */
 .vid{width:min(1100px,100% - 32px);background:#0b0b0a;color:#f2efe8;border-color:#2a2a27}
 .vid::backdrop{background:rgb(5 5 4/.85);backdrop-filter:blur(3px)}
@@ -373,7 +420,9 @@ details[open] summary{color:var(--accent)}
   .hero-media::after{background:linear-gradient(0deg,rgb(8 8 7/.92) 10%,rgb(8 8 7/.6) 55%,rgb(8 8 7/.2))}
   .hero-foot{flex-wrap:wrap;gap:0}
   .wrap{width:calc(100% - 40px)}
-  .menu{display:none}
+  .menu a{padding:9px 6px;font-size:14px}
+  .logo{font-size:17px}
+  .theme{width:36px;height:36px;margin-left:2px}
             .lead br{display:none}
   .pair,.clips,.pop-in .facts{grid-template-columns:1fr}
   .flow li{grid-template-columns:1fr;gap:0}
@@ -383,6 +432,6 @@ details[open] summary{color:var(--accent)}
   .pipe small{grid-column:2}
   .yt span{left:12px;bottom:12px}
 }
-@media(max-width:600px) and (min-width:380px){.menu{display:flex}.menu a{padding:9px 7px;font-size:14.5px}}
+@media(max-width:350px){.menu a{padding:9px 4px;font-size:13px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1;transform:none}}
 @media print{.js .view{display:block!important}.top,.rv{opacity:1;transform:none}}
