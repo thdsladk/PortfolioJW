@@ -63,49 +63,53 @@ sysDark.addEventListener('change', e => {
   if (!saved) setTheme(e.matches ? 'dark' : 'light');
 });
 
-/* ── 첫 화면 영상: 7초마다 다음 영상으로 넘어가고, 탭 위의 선이 남은 시간을 보여 줍니다 ── */
-const reels = $$('[data-reel]');
-const tabs = $$('[data-go]');
-const reelBox = $('.reel');
-let paused = still, shownReel = 0;
-function reel(n) {
-  shownReel = n;
-  reels.forEach((v, i) => {
-    v.classList.toggle('on', i === n);
-    if (i === n && !paused) play(v); else v.pause();
-  });
-  tabs.forEach((b, i) => {
-    b.setAttribute('aria-pressed', i === n);
-    b.classList.remove('run');
-  });
-  void tabs[n].offsetWidth;           // 애니메이션을 처음부터 다시 시작
-  tabs[n].classList.add('run');
+/* ── 첫 화면 배경: 플레이 영상 3:08–3:33(보스1 사망 → 보스2 등장)을 소리 없이 반복 ──
+   YouTube를 못 쓰는 곳(파일로 열기, 미리보기 창)에서는 assets의 짧은 영상이 대신 나옵니다 */
+const HERO = { id: 'B68eSuKJCgo', start: 188, end: 213 };
+const heroBox = $('.hero-media');
+const heroFallback = $('video', heroBox);
+let paused = still, heroYT = null, heroOn = true;
+function heroPlay() {
+  if (paused || !heroOn) return;
+  if (heroYT && heroYT.playVideo) heroYT.playVideo(); else play(heroFallback);
 }
-tabs.forEach((b, i) => {
-  b.onclick = () => reel(i);
-  b.addEventListener('animationend', () => { if (!paused) reel((i + 1) % tabs.length); });
-});
+function heroStop() {
+  if (heroYT && heroYT.pauseVideo) heroYT.pauseVideo();
+  heroFallback.pause();
+}
 function setPaused(p) {
   paused = p;
-  reelBox.classList.toggle('paused', p);
   $('#pause').textContent = p ? '영상 재생하기' : '영상 멈추기';
   $('#pause').setAttribute('aria-pressed', p);
-  const v = reels[shownReel];
-  p ? v.pause() : play(v);
+  p ? heroStop() : heroPlay();
 }
 $('#pause').onclick = () => setPaused(!paused);
-/* 첫 화면이 안 보이면 영상과 타이머를 쉬게 합니다 */
-new IntersectionObserver(([e]) => {
-  if (paused) return;
-  reelBox.classList.toggle('paused', !e.isIntersecting);
-  e.isIntersecting ? play(reels[shownReel]) : reels[shownReel].pause();
-}).observe($('.hero-media'));
-reels[0].currentTime = 8.5;   // 스킬이 나오는 장면부터 시작
-reel(0);
+new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; heroOn ? heroPlay() : heroStop(); }).observe(heroBox);
 setPaused(still);
+if (location.protocol.startsWith('http') && !still) {
+  window.onYouTubeIframeAPIReady = () => {
+    heroYT = new YT.Player('hero-yt', {
+      videoId: HERO.id,
+      host: 'https://www.youtube-nocookie.com',
+      playerVars: { autoplay: 1, mute: 1, controls: 0, start: HERO.start, end: HERO.end, playsinline: 1, rel: 0, disablekb: 1, iv_load_policy: 3, fs: 0, modestbranding: 1 },
+      events: {
+        onReady: e => { e.target.mute(); if (!paused && heroOn) e.target.playVideo(); },
+        onStateChange: e => {
+          if (e.data === YT.PlayerState.PLAYING) { heroBox.classList.add('yt-on'); heroFallback.pause(); }
+          if (e.data === YT.PlayerState.ENDED) e.target.seekTo(HERO.start, true);
+        },
+        onError: () => heroBox.classList.remove('yt-on'),
+      },
+    });
+  };
+  const tag = document.createElement('script');
+  tag.src = 'https://www.youtube.com/iframe_api';
+  tag.onerror = () => {};
+  document.head.append(tag);
+}
 
 /* ── 스크롤하면 내용이 아래에서 올라오며 나타납니다 ── */
-const rvSel = '.hero-copy > *, .hero-reel, .about-text > *, .points li, .card, #projects > h2, .feature, .mini, #skills > h2, .net-lead, .stack > div, .contact h2, .contact .btns, .case-head > *, .doc > section > *';
+const rvSel = '.hero-copy > *, .about-text > *, .points li, .card, #projects > h2, .feature, .mini, #skills > h2, .net-lead, .stack > div, .contact h2, .contact .btns, .case-head > *, .doc > section > *';
 const rvObs = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); }
 }), { rootMargin: '0px 0px -8% 0px' });
@@ -131,25 +135,25 @@ $$('video[data-auto]').forEach(v => {
   };
 });
 
-/* ── YouTube: 이미지를 누르면 그 자리에서 재생. 한 번에 하나만 재생하고, 페이지를 옮기면 멈춥니다 ──
+/* ── 플레이 영상: 누르면 팝업으로 YouTube를 엽니다. 닫거나 페이지를 옮기면 멈춥니다 ──
    파일로 직접 열었을 때는 YouTube가 재생을 막으므로 새 창으로 엽니다 */
-let playing = null;
-function stopVideo() {
-  if (playing) playing.box.replaceWith(playing.button);
-  playing = null;
-}
-const bindVideo = b => b.onclick = () => {
-  const inPop = b.closest('dialog');
-  const id = b.dataset.yt;
+const vd = $('#vid');
+function stopVideo() { if (vd.open) vd.close(); }
+function openVideo(id, title) {
   if (!location.protocol.startsWith('http')) { open('https://www.youtube.com/watch?v=' + id, '_blank', 'noopener'); return; }
-  stopVideo();
-  const box = document.createElement('div');
-  box.className = b.className;
-  box.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="${b.getAttribute('aria-label').replace(' 재생', '')}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
-  b.replaceWith(box);
-  playing = { box, button: b };
-  if (inPop) $('.pop-x').focus(); else $('iframe', box).focus();   // 팝업에서는 Esc로 닫을 수 있게 초점을 옮기지 않음
-};
+  vd.innerHTML = `<div class="vid-in"><div class="vid-bar"><p id="vid-title"></p><button type="button" class="pop-x vid-x">닫기</button></div>
+    <div class="vid-frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <a class="vid-out" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">YouTube에서 보기</a></div>`;
+  $('#vid-title').textContent = title;
+  $('iframe', vd).title = title;
+  $('.vid-x', vd).onclick = () => vd.close();
+  heroStop();
+  vd.showModal();
+  $('.vid-x', vd).focus();
+}
+vd.onclick = e => { if (e.target === vd) vd.close(); };
+vd.onclose = () => { vd.replaceChildren(); heroPlay(); };
+const bindVideo = b => b.onclick = () => openVideo(b.dataset.yt, b.getAttribute('aria-label').replace(' 재생', ''));
 $$('.yt').forEach(bindVideo);
 
 /* ── 공격 흐름: 보이는 동안 다섯 단계를 차례로 켭니다 ── */
@@ -195,7 +199,7 @@ function openPop(id) {
 }
 $$('[data-pop]').forEach(b => b.addEventListener('click', () => openPop(b.dataset.pop)));
 pop.onclick = e => { if (e.target === pop) pop.close(); };
-pop.onclose = () => { if (playing && pop.contains(playing.box)) stopVideo(); pop.replaceChildren(); };
+pop.onclose = () => pop.replaceChildren();
 
 /* ── 판단 로직 체험 (거리·가중치·쿨다운은 설명용 값) ── */
 const actions = [

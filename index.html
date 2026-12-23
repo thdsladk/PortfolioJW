@@ -37,6 +37,10 @@
 <div class="view" id="view-home" data-title="송재욱 · Unity 게임 클라이언트 프로그래머">
 
 <section class="hero" id="home">
+  <div class="hero-media" aria-hidden="true">
+    <video src="assets/vanta-scythe.mp4" poster="assets/vanta-scythe.jpg" muted loop playsinline preload="metadata"></video>
+    <div id="hero-yt"></div>
+  </div>
   <div class="wrap hero-copy">
     <p class="role">Unity 게임 클라이언트 프로그래머</p>
     <h1>송재욱</h1>
@@ -46,18 +50,9 @@
       <a class="btn" href="#contact">연락하기</a>
     </div>
   </div>
-  <div class="wrap hero-reel">
-    <div class="hero-media" aria-hidden="true">
-      <video class="on" data-reel="0" src="assets/vanta-scythe.mp4" poster="assets/vanta-scythe.jpg" muted loop playsinline preload="metadata"></video>
-      <video data-reel="1" src="assets/bb-gravity.mp4" poster="assets/bb-gravity.jpg" muted loop playsinline preload="none"></video>
-      <video data-reel="2" src="assets/bb-slash.mp4" poster="assets/bb-slash.jpg" muted loop playsinline preload="none"></video>
-    </div>
-    <div class="reel" role="group" aria-label="영상 선택">
-      <button type="button" class="vanta" aria-pressed="true" data-go="0"><b>VANTA</b><span>보스2 스킬, 심판의 낫</span></button>
-      <button type="button" class="bone" aria-pressed="false" data-go="1"><b>Bone Breaker</b><span>마법사 중력장</span></button>
-      <button type="button" class="bone" aria-pressed="false" data-go="2"><b>Bone Breaker</b><span>광전사 초승달 베기</span></button>
-      <button type="button" class="pause" id="pause" aria-pressed="false">영상 멈추기</button>
-    </div>
+  <div class="wrap hero-foot">
+    <p><b>VANTA</b> 보스1 사망 → 보스2 등장 연출</p>
+    <button type="button" class="pause" id="pause" aria-pressed="false">영상 멈추기</button>
   </div>
 </section>
 
@@ -92,7 +87,7 @@
   <h2>프로젝트</h2>
 
   <article class="feature vanta">
-    <button type="button" class="shot yt" data-yt="B68eSuKJCgo" aria-label="VANTA 플레이 영상 재생"><video src="assets/vanta-scythe.mp4" poster="assets/vanta-scythe.jpg" muted loop playsinline preload="none" data-auto></video><span>영상 재생</span></button>
+    <button type="button" class="shot yt" data-yt="B68eSuKJCgo" aria-label="VANTA 플레이 영상 재생"><video src="assets/vanta-scythe.mp4" poster="assets/vanta-scythe.jpg" muted loop playsinline preload="none" data-auto></video><span>플레이 영상 보기</span></button>
     <div class="feature-text">
       <p class="kind">2D 액션 보스러시</p>
       <h3><a href="#vanta">VANTA</a></h3>
@@ -108,7 +103,7 @@
   </article>
 
   <article class="feature bone flip">
-    <button type="button" class="shot yt" data-yt="XFMrpg9_m9I" aria-label="Bone Breaker 플레이 영상 재생"><img src="assets/bb-title.jpg" alt="" loading="lazy"><span>영상 재생</span></button>
+    <button type="button" class="shot yt" data-yt="XFMrpg9_m9I" aria-label="Bone Breaker 플레이 영상 재생"><video src="assets/bb-gravity.mp4" poster="assets/bb-title.jpg" muted loop playsinline preload="none" data-auto></video><span>플레이 영상 보기</span></button>
     <div class="feature-text">
       <p class="kind">3D 쿼터뷰 액션</p>
       <h3><a href="#bone-breaker">Bone Breaker</a></h3>
@@ -200,7 +195,7 @@
       <a class="btn dummy" data-dummy="VANTA GitHub 주소" href="https://github.com/" target="_blank" rel="noopener">GitHub</a>
       <a class="btn dummy" data-dummy="VANTA 플레이 링크" href="#vanta">플레이해 보기</a>
     </div>
-    <button type="button" class="yt" data-yt="B68eSuKJCgo" aria-label="VANTA 플레이 영상 재생"><img class="px" src="assets/vanta-scythe.jpg" alt=""><span>영상 재생</span></button>
+    <button type="button" class="yt" data-yt="B68eSuKJCgo" aria-label="VANTA 플레이 영상 재생"><video class="px" src="assets/vanta-scythe.mp4" poster="assets/vanta-scythe.jpg" muted loop playsinline preload="none" data-auto></video><span>플레이 영상 보기</span></button>
     <dl class="stats">
       <div><dd>7<small>+2</small></dd><dt>자동으로 고르는 행동 + 스킬</dt></div>
       <div><dd>4인</dd><dt>클라이언트 팀</dt></div>
@@ -329,7 +324,7 @@ case Boss2State.Attack:
       <a class="btn main" href="https://youtu.be/XFMrpg9_m9I" target="_blank" rel="noopener">플레이 영상</a>
       <a class="btn dummy" data-dummy="공개된 GitHub 주소" href="https://github.com/GA1-3DTeam-Project-4/3d-team04" target="_blank" rel="noopener">GitHub</a>
     </div>
-    <button type="button" class="yt" data-yt="XFMrpg9_m9I" aria-label="Bone Breaker 플레이 영상 재생"><img src="assets/bb-title.jpg" alt=""><span>영상 재생</span></button>
+    <button type="button" class="yt" data-yt="XFMrpg9_m9I" aria-label="Bone Breaker 플레이 영상 재생"><video src="assets/bb-gravity.mp4" poster="assets/bb-title.jpg" muted loop playsinline preload="none" data-auto></video><span>플레이 영상 보기</span></button>
     <dl class="stats">
       <div><dd>20</dd><dt>상태 효과 에셋</dt></div>
       <div><dd>97</dd><dt>연출 프리팹</dt></div>
@@ -484,6 +479,7 @@ if (target.TryGetComponent(out IStatusReceiver status))
 </main>
 
 <dialog id="pop" aria-labelledby="pop-title"></dialog>
+<dialog id="vid" class="vid" aria-labelledby="vid-title"></dialog>
 
 <footer class="wrap foot"><span>© 2026 송재욱</span><a href="#home">맨 위로</a></footer>
 <script src="main.js"></script>
