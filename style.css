@@ -20,9 +20,11 @@
 /* 프로젝트별 색: 채도를 낮춰 본문 색과 다투지 않게 */
 .vanta{--accent:#a8384a}
 .bone{--accent:#a95a14}
+.lafo{--accent:#2f5f9a}
 .jw{--accent:#1e7468}
 [data-theme=dark] .vanta{--accent:#e3808d}
 [data-theme=dark] .bone{--accent:#e29a55}
+[data-theme=dark] .lafo{--accent:#82aee6}
 [data-theme=dark] .jw{--accent:#5fbfae}
 
 *{box-sizing:border-box}
@@ -105,7 +107,7 @@ section.wrap{padding-block:clamp(80px,10vw,128px) 0}
 .feature{display:grid;grid-template-columns:1.35fr 1fr;gap:clamp(28px,4.5vw,64px);align-items:center;margin-top:48px}
 .feature+.feature{margin-top:96px}
 .feature.flip{grid-template-columns:1fr 1.35fr}
-.flip .shot{order:2}
+.flip .shot,.flip .pipe{order:2}
 .shot{display:block;overflow:hidden;border-radius:4px;background:#0b0b0a}
 .shot video,.shot img{aspect-ratio:16/9;object-fit:cover}
 .vanta .shot video,.px{image-rendering:pixelated}
@@ -134,7 +136,7 @@ section.wrap{padding-block:clamp(80px,10vw,128px) 0}
 
 /* 기술 */
 .net-lead{color:var(--dim);margin-top:10px}
-.stack{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,4vw,48px);margin-top:36px}
+.stack{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(20px,2.6vw,32px);margin-top:36px}
 .stack h3{font-size:17px;font-weight:700;padding-bottom:10px;border-bottom:1px solid var(--text)}
 .stack h3 a{text-decoration:none}
 .stack h3 small{display:block;font-weight:400;font-size:14px;color:var(--dim)}
@@ -279,6 +281,24 @@ details>pre{margin:0;border:0;border-top:1px solid var(--line);border-radius:0 0
   .repro-row{grid-template-columns:1.4fr .9fr .9fr;padding:10px 12px;font-size:14px}
 }
 
+/* LaFo: 프레임 시간 그래프와 화면 비교 */
+.chart svg{width:100%;height:auto;display:block}
+.chart .grid path{fill:none;stroke:var(--line)}
+.chart text{fill:var(--dim);font-size:13px;font-family:inherit}
+.chart .tick text{text-anchor:end}
+.chart .tick.x text{text-anchor:middle}
+.chart .name{fill:var(--text);font-size:14.5px;font-weight:600}
+.chart polyline{fill:none;stroke-width:2;stroke-linejoin:round}
+.lafo .result td:not(:first-child){white-space:nowrap}
+.chart .was{stroke:var(--dim)}
+.chart .now{stroke:var(--accent)}
+.lafo .node b{font-family:inherit}
+.lafo .shots{margin-top:18px}
+.drafts{grid-template-columns:repeat(3,1fr)}
+.drafts figure:not(.picked) img{opacity:.55}
+.drafts .picked img{outline:2px solid var(--accent);outline-offset:2px}
+@media(max-width:600px){.chart text{font-size:22px}.chart .name{font-size:24px}.chart .tick:not(.x) text{display:none}}
+
 /* 플레이 영상 팝업 */
 .vid{width:min(1100px,100% - 32px);background:#0b0b0a;color:#f2efe8;border-color:#2a2a27}
 .vid::backdrop{background:rgb(5 5 4/.85);backdrop-filter:blur(3px)}
@@ -405,9 +425,10 @@ details[open] summary{color:var(--accent)}
 .demo.think #boss rect{fill:var(--accent)}
 #boss rect{transition:fill .2s}
 
+@media(max-width:1100px){.stack{grid-template-columns:1fr 1fr}}
 @media(max-width:900px){
   .about,.feature,.feature.flip,.case-body,.demo,.stack{grid-template-columns:minmax(0,1fr)}
-  .flip .shot{order:0}
+  .flip .shot,.flip .pipe{order:0}
   .card{max-width:420px;width:100%}
   .toc{position:static;flex-direction:row;flex-wrap:wrap;gap:0 18px}
   .toc a,.toc a.now{border-left:0;padding:8px 0;text-decoration:underline;font-weight:400}

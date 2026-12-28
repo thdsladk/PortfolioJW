@@ -118,7 +118,23 @@
     </div>
   </article>
 
-  <article class="feature jw">
+  <article class="feature lafo">
+    <button type="button" class="shot yt" data-yt="mbVVFo08DY8" aria-label="LaFo 소개 영상 재생"><video src="assets/lafo-recruit.mp4" poster="assets/lafo-recruit.jpg" muted loop playsinline preload="none" data-auto></video><span>소개 영상 보기</span></button>
+    <div class="feature-text">
+      <p class="kind">2D 콜로세움 운영</p>
+      <h3><a href="#lafo">LaFo</a></h3>
+      <p>한 프레임에 349ms 걸리던 연출을 1.9ms로 줄였습니다.</p>
+      <dl class="facts">
+        <div><dt>담당</dt><dd>기획, 클라이언트, API 서버, 제작 도구</dd></div>
+        <div><dt>팀</dt><dd>1인 개발</dd></div>
+        <div><dt>기간</dt><dd>2026.12.02 – 12.28</dd></div>
+      </dl>
+      <ul class="chips" aria-label="사용 기술"><li>Unity 6 URP 2D</li><li>C#</li><li>HLSL</li><li>C++</li><li>FastAPI</li></ul>
+      <div class="btns"><button type="button" class="btn main" data-pop="lafo">핵심만 보기</button><a class="btn" href="#lafo">전체 과정 보기</a></div>
+    </div>
+  </article>
+
+  <article class="feature jw flip">
     <ol class="pipe" aria-label="공격 한 번의 흐름"><li>GameplayAbility<small>공격 시작</small></li><li>AnimNotify<small>판정 요청</small></li><li>Target Actor<small>대상 찾기</small></li><li>GameplayEffect<small>데미지 적용</small></li><li>GameplayCue<small>피격 연출</small></li></ol>
     <div class="feature-text">
       <p class="kind">3D 액션 개인 프로젝트</p>
@@ -160,6 +176,14 @@
         <li><a href="#bone-breaker/decal"><b>URP 데칼 · 오브젝트 풀링</b><span>계단에서도 이어지는 범위 표시</span></a></li>
         <li><a href="#bone-breaker/feel"><b>히트스톱 · 넉백</b><span>세 직업의 타격감</span></a></li>
         <li><a href="#bone-breaker/log"><b>Git · Claude Code</b><span>협업과 AI 활용</span></a></li>
+      </ul>
+    </div>
+    <div class="lafo">
+      <h3><a href="#lafo">LaFo<small>Unity 6 URP 2D · C# · C++</small></a></h3>
+      <ul>
+        <li><a href="#lafo/recruit"><b>HLSL · C++ 플러그인</b><span>픽셀 계산을 GPU로 이동</span></a></li>
+        <li><a href="#lafo/parts"><b>Unity Profiler</b><span>텍스처 메모리 원인 분석</span></a></li>
+        <li><a href="#lafo/engine"><b>FastAPI · Python</b><span>C#과 결과가 같은 전투 엔진</span></a></li>
       </ul>
     </div>
     <div class="jw">
@@ -439,10 +463,215 @@ if (target.TryGetComponent(out IStatusReceiver status))
         <p>구조와 규칙, 수치, 최종 선택은 직접 정했습니다. AI는 영향 범위 조사, 반복 연결 작업, 문서 초안에 썼습니다. VFX 셰이더 18개는 레퍼런스와 형태·색·시간 기준을 정해 AI에 지시하며 만들었고, 결과는 플레이 모드의 비교 GIF로 확인했습니다.</p>
         <p>다시 만든다면 연출 확인용 씬에 처음부터 경사와 계단을 두겠습니다. 평평한 씬에서만 확인하다 데칼 문제를 늦게 발견했습니다.</p>
       </section>
+      <a class="next" href="#lafo"><span>다음 프로젝트</span>LaFo</a>
+    </div>
+  </div>
+</div>
+<!-- ═════════ LaFo ═════════ -->
+<div class="view case lafo" id="view-lafo" data-title="LaFo · 송재욱">
+  <header class="wrap case-head">
+    <a class="back" href="#projects">← 프로젝트 목록</a>
+    <h1>LaFo</h1>
+    <p class="lead">투사를 키워 16명 토너먼트 우승을 노리는 콜로세움 운영 게임입니다. <br>기획부터 클라이언트, 서버까지 혼자 만들었습니다.</p>
+    <div class="btns">
+      <a class="btn main" href="https://thdsladk.itch.io/last-forever" target="_blank" rel="noopener">웹에서 플레이</a>
+      <a class="btn" href="https://youtu.be/mbVVFo08DY8" target="_blank" rel="noopener">소개 영상</a>
+      <a class="btn" href="https://github.com/thdsladk/lafo-core" target="_blank" rel="noopener">핵심 코드</a>
+    </div>
+    <button type="button" class="yt" data-yt="mbVVFo08DY8" aria-label="LaFo 소개 영상 재생"><video src="assets/lafo-recruit.mp4" poster="assets/lafo-recruit.jpg" muted loop playsinline preload="none" data-auto></video><span>소개 영상 보기</span></button>
+    <dl class="stats">
+      <div><dd>1.9<small>ms</small></dd><dt>영입 연출 프레임 시간 (개선 전 349ms)</dt></div>
+      <div><dd>63<small>MB</small></dd><dt>경기 장면 텍스처 메모리 (개선 전 1.38GB)</dt></div>
+      <div><dd>300<small>경기</small></dd><dt>C#과 Python의 결과를 비교하는 테스트</dt></div>
+      <div><dd>27일</dd><dt>2026.12.02 – 12.28</dt></div>
+    </dl>
+    <dl class="psr">
+      <div><dt>문제</dt><dd>영입 연출은 한 프레임에 349ms가 걸렸고, 투사 조립은 텍스처 메모리를 1.38GB 사용했습니다.</dd></div>
+      <div><dt>해결</dt><dd>Unity Profiler로 원인을 찾아 픽셀 계산을 GPU로 옮기고, 필요한 파츠만 불러오게 바꿨습니다.</dd></div>
+      <div><dt>결과</dt><dd><strong>349 → 1.9ms</strong>텍스처 메모리는 1.38GB에서 63MB로 감소</dd></div>
+    </dl>
+  </header>
+
+  <div class="wrap case-body">
+    <nav class="toc" aria-label="LaFo 목차">
+      <a href="#lafo/overview">요약</a>
+      <a href="#lafo/recruit">영입 연출 최적화</a>
+      <a href="#lafo/parts">파츠 조립과 메모리</a>
+      <a href="#lafo/engine">두 언어의 전투 엔진</a>
+      <a href="#lafo/server">서버와 화면 구조</a>
+      <a href="#lafo/log">AI 활용과 회고</a>
+    </nav>
+    <div class="doc">
+      <section id="lafo-overview">
+        <h2>요약</h2>
+        <div class="pair">
+          <div><h3>만든 것</h3><ul><li>투사 영입, 훈련, 장비, 토너먼트와 자동 전투</li><li>C++ 플러그인과 셰이더로 그리는 영입 연출</li><li>경기 결과를 결정하는 API 서버</li><li>캐릭터 파츠를 조립하는 제작 도구</li></ul></div>
+          <div><h3>개발 환경</h3><ul><li>Unity 6 (URP 2D), C#, HLSL, C++</li><li>FastAPI, Supabase(PostgreSQL)</li><li>WebGL (itch.io 공개)</li><li>1인 개발, Claude Code 사용</li></ul></div>
+        </div>
+        <p class="credit">그림은 구매한 픽셀 에셋을 조합하고 수정하여 사용했습니다.</p>
+      </section>
+
+      <section id="lafo-recruit">
+        <h2>영입 연출이 한 프레임에 349ms 걸렸습니다</h2>
+        <p>영입 연출은 3D 광선 방식으로 모든 픽셀을 CPU에서 계산하여 게임 안에서 실시간으로 재생할 수 없었습니다. Unity Profiler로 측정하니 한 프레임 368ms 중 99.5%를 픽셀 계산(<code>Recruit.CalcPixels</code>)이 차지했습니다.</p>
+        <h3>픽셀 계산만 GPU로 옮겼습니다</h3>
+        <p>카메라, 빛, 먼지의 위치 계산은 0.3ms 정도로 부담이 작아 C++ 플러그인에 남기고, 픽셀의 색을 계산하는 부분만 셰이더로 옮겼습니다.</p>
+        <figure class="dia" aria-label="영입 연출 처리 구조">
+          <div class="flowchart">
+            <div class="node"><b>C++ 플러그인</b><small>카메라 · 빛 · 먼지<br>위치 계산</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node"><b>C#</b><small>장면 데이터를<br>셰이더에 전달</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node main"><b>HLSL 셰이더</b><small>모든 픽셀의 색 계산<br>CPU에서 GPU로 이동</small></div>
+          </div>
+          <figcaption>개선 후의 처리 구조. 플러그인은 그리지 않고 장면 데이터만 넘깁니다</figcaption>
+        </figure>
+<details><summary>핵심 코드 보기</summary>
+<pre tabindex="0"><code>// 그 시각의 장면을 놓고, 층 수와 그릴 것들의 차례표를 받는다
+[DllImport(Library)]
+private static extern int StageRecruitScene(float time, [Out] int[] info, [Out] float[] marks, int markCapacity);
+
+// 셰이더가 읽을 값 표를 받는다
+[DllImport(Library)]
+private static extern void StageRecruitData(int which, [Out] float[] values, int capacity);</code></pre>
+</details>
+        <h3>결과</h3>
+        <figure><img src="assets/lafo-prof-cpu.png" width="988" height="156" loading="lazy" alt="개선 전 Profiler 화면. CPU 368.14ms, Recruit.CalcPixels가 99.5%"><figcaption>개선 전 368.1ms. 픽셀 계산이 99.5%를 차지합니다</figcaption></figure>
+        <figure><img src="assets/lafo-prof-gpu.png" width="988" height="156" loading="lazy" alt="개선 후 Profiler 화면. CPU 2.42ms, GPU 1.76ms"><figcaption>개선 후 2.4ms. 같은 60번째 프레임입니다</figcaption></figure>
+        <figure class="dia chart">
+          <svg viewBox="0 0 760 290" role="img" aria-label="같은 연출 150프레임의 프레임 시간. 개선 전은 140에서 395ms 사이, 개선 후는 모두 13ms 이하">
+            <g class="grid"><path d="M44 20H700M44 77.5H700M44 135H700M44 192.5H700M44 250H700"/></g>
+            <g class="tick"><text x="36" y="24">400</text><text x="36" y="81.5">300</text><text x="36" y="139">200</text><text x="36" y="196.5">100</text><text x="36" y="254">0</text></g>
+            <g class="tick x"><text x="44" y="272">1</text><text x="259.7" y="272">50</text><text x="479.9" y="272">100</text><text x="700" y="272">150</text></g>
+            <polyline class="was" points="44.0,48.7 48.4,47.7 52.8,46.0 57.2,37.2 61.6,39.2 66.0,45.0 70.4,42.5 74.8,44.6 79.2,45.7 83.6,42.1 88.0,43.7 92.4,36.6 96.8,42.2 101.2,36.1 105.6,35.1 110.0,32.5 114.4,32.3 118.8,34.4 123.2,38.4 127.7,39.8 132.1,36.6 136.5,35.4 140.9,39.8 145.3,38.5 149.7,32.0 154.1,39.4 158.5,40.9 162.9,35.7 167.3,37.6 171.7,34.9 176.1,38.4 180.5,35.4 184.9,38.1 189.3,38.1 193.7,40.5 198.1,37.6 202.5,36.3 206.9,33.7 211.3,38.0 215.7,35.5 220.1,38.2 224.5,36.4 228.9,38.0 233.3,36.6 237.7,35.2 242.1,34.0 246.5,35.8 250.9,38.1 255.3,36.4 259.7,35.8 264.1,36.4 268.5,30.8 272.9,38.4 277.3,34.0 281.7,41.1 286.1,39.4 290.6,38.3 295.0,39.7 299.4,40.7 303.8,41.2 308.2,41.4 312.6,39.6 317.0,44.3 321.4,41.8 325.8,39.9 330.2,38.7 334.6,49.5 339.0,49.1 343.4,36.0 347.8,33.6 352.2,36.2 356.6,29.9 361.0,28.1 365.4,22.9 369.8,36.0 374.2,41.4 378.6,51.1 383.0,55.1 387.4,59.3 391.8,57.9 396.2,69.6 400.6,68.1 405.0,70.8 409.4,69.8 413.8,107.4 418.2,102.6 422.6,102.1 427.0,103.5 431.4,105.4 435.8,102.7 440.2,102.5 444.6,103.7 449.0,107.6 453.4,103.9 457.9,104.6 462.3,103.5 466.7,103.7 471.1,103.5 475.5,103.3 479.9,106.5 484.3,108.1 488.7,109.7 493.1,111.5 497.5,111.9 501.9,115.6 506.3,116.8 510.7,120.3 515.1,119.0 519.5,126.7 523.9,134.8 528.3,132.6 532.7,139.6 537.1,142.7 541.5,143.4 545.9,151.3 550.3,147.5 554.7,153.7 559.1,154.4 563.5,158.5 567.9,155.2 572.3,156.2 576.7,158.6 581.1,156.1 585.5,158.3 589.9,154.6 594.3,159.4 598.7,158.5 603.1,159.2 607.5,156.5 611.9,165.4 616.3,168.2 620.8,166.6 625.2,168.0 629.6,168.5 634.0,170.2 638.4,165.8 642.8,128.3 647.2,127.2 651.6,124.1 656.0,123.6 660.4,123.9 664.8,127.0 669.2,123.4 673.6,122.3 678.0,121.9 682.4,118.1 686.8,123.1 691.2,118.2 695.6,122.3 700.0,120.8"/>
+            <polyline class="now" points="44.0,246.8 48.4,249.2 52.8,248.1 57.2,248.6 61.6,247.7 66.0,249.1 70.4,248.3 74.8,243.9 79.2,248.6 83.6,248.6 88.0,248.7 92.4,247.8 96.8,249.0 101.2,248.2 105.6,248.1 110.0,248.8 114.4,248.6 118.8,248.4 123.2,248.5 127.7,248.4 132.1,248.4 136.5,248.5 140.9,248.6 145.3,243.7 149.7,248.5 154.1,249.0 158.5,247.3 162.9,249.0 167.3,248.3 171.7,248.1 176.1,248.9 180.5,248.4 184.9,248.0 189.3,249.0 193.7,248.5 198.1,243.4 202.5,248.7 206.9,248.4 211.3,247.7 215.7,248.9 220.1,248.4 224.5,248.1 228.9,249.1 233.3,248.4 237.7,242.6 242.1,248.0 246.5,248.7 250.9,248.3 255.3,248.6 259.7,248.7 264.1,248.2 268.5,249.0 272.9,249.0 277.3,248.9 281.7,248.3 286.1,249.0 290.6,248.6 295.0,248.2 299.4,249.1 303.8,248.6 308.2,248.9 312.6,244.3 317.0,248.4 321.4,248.9 325.8,248.8 330.2,248.6 334.6,249.0 339.0,248.9 343.4,248.9 347.8,248.4 352.2,249.1 356.6,248.7 361.0,248.9 365.4,248.1 369.8,249.1 374.2,249.1 378.6,248.9 383.0,248.4 387.4,249.1 391.8,249.2 396.2,249.2 400.6,249.3 405.0,244.6 409.4,247.8 413.8,248.9 418.2,249.1 422.6,248.3 427.0,249.1 431.4,249.3 435.8,249.1 440.2,249.4 444.6,244.3 449.0,248.6 453.4,249.0 457.9,249.1 462.3,249.4 466.7,248.5 471.1,249.4 475.5,249.5 479.9,249.3 484.3,249.4 488.7,249.3 493.1,248.5 497.5,249.3 501.9,249.3 506.3,249.2 510.7,249.2 515.1,248.7 519.5,249.2 523.9,249.3 528.3,249.3 532.7,249.3 537.1,249.5 541.5,249.5 545.9,248.9 550.3,249.2 554.7,249.4 559.1,249.4 563.5,249.3 567.9,249.3 572.3,249.3 576.7,249.4 581.1,249.6 585.5,249.6 589.9,249.5 594.3,249.5 598.7,249.6 603.1,247.4 607.5,248.0 611.9,249.0 616.3,249.1 620.8,249.1 625.2,249.3 629.6,249.2 634.0,249.3 638.4,249.3 642.8,248.4 647.2,249.2 651.6,249.3 656.0,249.3 660.4,249.3 664.8,249.2 669.2,244.6 673.6,248.7 678.0,249.0 682.4,248.6 686.8,248.8 691.2,249.3 695.6,249.4 700.0,249.4"/>
+            <text class="name" x="440" y="62">개선 전 · 중앙값 349ms</text><text class="name" x="440" y="232">개선 후 · 중앙값 1.9ms</text>
+          </svg>
+          <figcaption>같은 연출 150프레임의 프레임 시간 (ms)</figcaption>
+        </figure>
+        <div class="scroll"><table class="result"><thead><tr><th>150프레임 측정</th><th>이전</th><th>이후</th></tr></thead><tbody><tr><td>프레임 시간 중앙값</td><td>349.3ms</td><td>1.9ms</td></tr><tr><td>가장 오래 걸린 프레임</td><td>395.0ms</td><td>12.8ms</td></tr><tr><td>16.7ms(60FPS)를 넘은 프레임</td><td>150개</td><td>0개</td></tr></tbody></table></div>
+        <h3>화면이 같은지 확인했습니다</h3>
+        <div class="clips shots">
+          <figure><img src="assets/lafo-cpu.jpg" width="720" height="402" loading="lazy" alt="CPU로 계산한 영입 연출 화면"><figcaption>개선 전 (CPU)</figcaption></figure>
+          <figure><img src="assets/lafo-gpu.jpg" width="720" height="402" loading="lazy" alt="GPU로 계산한 영입 연출 화면"><figcaption>개선 후 (GPU)</figcaption></figure>
+        </div>
+        <p>같은 시점의 화면 8장을 픽셀 단위로 비교했고, 평균 색상 차이는 255단계 중 0.3 미만이었습니다.</p>
+        <p class="note">Ryzen 7 5800H, RTX 3060 Laptop, 1920×1080, Development Build. 영입 연출만 분리한 측정용 빌드에서 측정했고, 개선 전 방식은 기존 C++ 렌더러 코드로 재현했습니다. 모바일에서는 아직 측정하지 않았습니다.</p>
+      </section>
+
+      <section id="lafo-parts">
+        <h2>무기를 바꿀 수 없는 이미지 900장을 없앴습니다</h2>
+        <figure><video src="assets/lafo-equip.mp4" poster="assets/lafo-equip.jpg" muted loop playsinline preload="none" data-auto aria-label="무기고에서 무기를 교체하면 투사의 모습과 능력치가 바뀌는 장면"></video><figcaption>무기를 교체하면 투사의 모습과 능력치가 바로 바뀝니다</figcaption></figure>
+        <p>처음에는 투사 300명의 완성된 이미지 900장을 미리 만들어 두었습니다. 이미지에 무기까지 포함되어 있어 무기를 교체하거나 새로운 투사를 추가할 수 없었습니다. 그래서 종족, 옷, 투구, 무기 파츠를 게임 안에서 조립하는 방식으로 바꿨습니다.</p>
+        <h3>조립으로 바꾸니 텍스처가 1.38GB를 사용했습니다</h3>
+        <p>씬이 참조하는 파츠 목록에 모든 이미지가 연결되어 있어, 사용하지 않는 파츠와 효과까지 1,744장이 씬과 함께 로드되고 있었습니다.</p>
+        <p>빌드할 때 목록에서 이미지 참조를 제외하고 파츠별 묶음으로 나눴습니다. 투사를 조립할 때 필요한 묶음만 불러오고, 픽셀을 복사한 뒤 원본 이미지를 바로 해제합니다.</p>
+        <figure class="dia" aria-label="개선 후 파츠 로드 구조">
+          <div class="flowchart">
+            <div class="node"><b>파츠 목록</b><small>이미지 참조 제외<br>이름과 설정만 보관</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node main"><b>투사 조립</b><small>장비에 필요한<br>묶음만 로드</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node"><b>픽셀 복사</b><small>조립이 끝나면<br>원본 이미지 해제</small></div>
+          </div>
+          <figcaption>개선 후의 처리 구조</figcaption>
+        </figure>
+<details><summary>핵심 코드 보기</summary>
+<pre tabindex="0"><code>private Dictionary&lt;string, TinySegment&gt; Collect(IReadOnlyDictionary&lt;string, string&gt; equipment)
+{
+    // 장비에 있는 파츠의 이미지만 불러와 픽셀을 복사한다
+    Dictionary&lt;string, TinySegment&gt; segments = TinyCharacterBuilder.CollectSegments(Parts, equipment);
+
+    // 불러온 텍스처와 스프라이트를 메모리에서 내린다
+    TinyArt.Release();
+    return segments;
+}</code></pre>
+</details>
+        <h3>결과</h3>
+        <div class="clips shots">
+          <figure><img src="assets/lafo-mem-before.png" width="362" height="279" loading="lazy" alt="개선 전 메모리 Profiler 화면. Textures 3660개 1.38GB"><figcaption>개선 전. Textures 1.38GB</figcaption></figure>
+          <figure><img src="assets/lafo-mem-after.png" width="362" height="279" loading="lazy" alt="개선 후 메모리 Profiler 화면. Textures 1916개 62.6MB"><figcaption>개선 후. Textures 62.6MB</figcaption></figure>
+        </div>
+        <div class="scroll"><table class="result"><thead><tr><th>같은 경기 장면 측정</th><th>이전</th><th>이후</th></tr></thead><tbody><tr><td>텍스처 메모리</td><td>1.38GB</td><td>62.6MB</td></tr><tr><td>전체 사용 메모리</td><td>1.78GB</td><td>405.8MB</td></tr><tr><td>메모리에 남아 있는 원본 이미지</td><td>1,744장</td><td>0장</td></tr><tr><td>대진표 16명 조립 시간</td><td>644ms</td><td>713ms</td></tr></tbody></table></div>
+        <p>이미지를 그때마다 불러오므로 대진표를 준비하는 시간은 69ms 늘었습니다. 수정 전후에 조립한 투사와 무기 이미지 7,542개는 모든 픽셀이 일치했습니다.</p>
+        <p class="note">같은 PC, Development Build. 투사 조립만 분리한 측정용 빌드에서 측정했습니다. 전체 사용 메모리에는 Profiler가 사용하는 약 137MB가 포함되어 있습니다. 모바일에서는 아직 측정하지 않았습니다.</p>
+      </section>
+
+      <section id="lafo-engine">
+        <h2>C#과 Python의 경기 결과가 같아야 했습니다</h2>
+        <p>온라인에서는 서버가 계산한 경기를 클라이언트가 똑같이 재생해야 합니다. 그러나 두 언어는 난수 생성과 반올림 방식이 달라 같은 시드를 넣어도 결과가 어긋날 수 있습니다. 그래서 난수와 반올림 함수를 두 언어에 같은 방식으로 구현하고, 전투를 고정된 틱 단위로 계산하도록 했습니다.</p>
+        <figure class="dia" aria-label="전투 엔진 검증 구조">
+          <div class="flowchart">
+            <div class="node"><b>같은 조건</b><small>같은 두 투사<br>같은 시드</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node"><b>두 엔진</b><small>클라이언트 Unity C#<br>서버 FastAPI Python</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node main"><b>기준 결과 비교</b><small>승자 · 체력 · 타격 시점<br>300경기 모두 일치</small></div>
+          </div>
+          <figcaption>양쪽 테스트가 같은 기준 파일과 비교하며, 소수점까지 일치해야 통과합니다</figcaption>
+        </figure>
+<details><summary>핵심 코드 보기</summary>
+<pre tabindex="0"><code># Python의 round는 값이 정확히 절반일 때 짝수로 반올림하므로 따로 구현했다
+def js_round(x: float) -&gt; int:
+    r = math.floor(x)
+    return r + 1 if x - r &gt;= 0.5 else r</code></pre>
+<pre tabindex="0"><code>// 부호 없는 32비트 연산만 사용하여 두 언어의 난수가 비트 단위로 일치한다
+public double Next()
+{
+    unchecked
+    {
+        _state += 0x6D2B79F5u;
+        uint t = _state;
+        t = (t ^ (t &gt;&gt; 15)) * (t | 1u);
+        t ^= t + ((t ^ (t &gt;&gt; 7)) * (t | 61u));
+        return (t ^ (t &gt;&gt; 14)) / 4294967296.0;
+    }
+}</code></pre>
+</details>
+      </section>
+
+      <section id="lafo-server">
+        <h2>경기 결과는 서버가 결정합니다</h2>
+        <p>전투 엔진은 시드만 알면 승자를 미리 계산할 수 있습니다. 배팅 전에 시드가 노출되면 안 된다고 판단하여, 배팅이 확정된 뒤에 결과와 함께 전달하도록 했습니다.</p>
+        <ol class="flow">
+          <li><b>경기 요청</b>서버가 대진과 시드를 저장하고, 시드를 뺀 투사와 배당만 전달</li>
+          <li><b>배팅 확정</b>클라이언트는 배팅, 기도, 작전 선택만 전송</li>
+          <li><b>경기 계산</b>서버가 승패와 금화를 정하고 저장</li>
+          <li><b>경기 재생</b>클라이언트가 전달받은 시드로 같은 경기를 다시 계산해 재생</li>
+        </ol>
+        <h3>싱글 플레이와 온라인이 같은 화면을 사용합니다</h3>
+        <p>화면을 모드별로 따로 만들지 않기 위해 영입, 훈련, 대장간, 시즌 진행 기능을 <code>IColosseumService</code> 인터페이스로 분리했습니다. 온라인에 접속하면 구현 클래스만 교체됩니다.</p>
+        <figure class="dia" aria-label="모드에 따라 구현 클래스를 교체하는 구조">
+          <div class="flowchart">
+            <div class="node"><b>대기실 · 시즌 화면</b><small>모드와 상관없이<br>같은 화면</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node main"><b>IColosseumService</b><small>화면이 참조하는<br>공통 기능</small></div>
+            <i class="arrow" aria-hidden="true"></i>
+            <div class="node"><b>구현 클래스</b><small>싱글: 기기에서 계산<br>온라인: 서버에 요청</small></div>
+          </div>
+          <figcaption>화면은 인터페이스만 참조합니다</figcaption>
+        </figure>
+        <p>새 온라인 서버는 구현과 테스트를 마쳤으며, 운영 서버에는 아직 배포하지 않았습니다.</p>
+      </section>
+
+      <section id="lafo-log">
+        <h2>AI 활용과 회고</h2>
+        <p>게임 규칙과 구조, 기술 방향은 직접 정하고 구현은 Claude Code에 맡겼습니다. 화면과 연출은 시안을 여러 개 만들어 비교한 뒤 선택한 것만 적용했고, 결과물은 테스트와 전후 비교 GIF, 직접 플레이로 확인했습니다.</p>
+        <div class="clips shots drafts">
+          <figure><img src="assets/lafo-draft-a.png" width="638" height="356" loading="lazy" alt="대기실 시안 가"><figcaption>시안 가</figcaption></figure>
+          <figure class="picked"><img src="assets/lafo-draft-b.png" width="638" height="356" loading="lazy" alt="대기실 시안 나"><figcaption>시안 나 (선택)</figcaption></figure>
+          <figure><img src="assets/lafo-draft-c.png" width="638" height="356" loading="lazy" alt="대기실 시안 다"><figcaption>시안 다</figcaption></figure>
+        </div>
+        <h3>웹 빌드에서만 저장 데이터가 사라졌습니다</h3>
+        <p>itch.io는 빌드를 올릴 때마다 게임 주소가 바뀌고, 저장 위치도 그 주소를 따라 바뀌고 있었습니다. 저장 위치를 고정하고 이전 주소의 데이터를 불러오도록 수정하여 해결했습니다.</p>
+        <h3>아쉬운 점</h3>
+        <p>밸런스를 자동 플레이 프로그램으로만 맞췄습니다. 승률과 우승 확률은 목표 수치에 맞췄지만, 실제 플레이어에게 적절한 난이도인지는 검증하지 못했습니다. 플레이 기록을 수집하여 수치를 다시 조정할 계획입니다.</p>
+      </section>
       <a class="next" href="#projectjw"><span>다음 프로젝트</span>ProjectJW_GAS</a>
     </div>
   </div>
 </div>
+
 <!-- ═════════ ProjectJW_GAS ═════════ -->
 <div class="view case jw" id="view-projectjw" data-title="ProjectJW_GAS · 송재욱">
   <header class="wrap case-head">

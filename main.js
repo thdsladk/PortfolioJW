@@ -8,7 +8,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const play = v => { if (!still) v.play().catch(() => {}); };
 
 /* ── 화면 전환: #vanta, #vanta/ai, #projects 처럼 주소로 바로 연결됩니다 ── */
-const cases = ['vanta', 'bone-breaker', 'projectjw'];
+const cases = ['vanta', 'bone-breaker', 'lafo', 'projectjw'];
 let current = '';
 function route() {
   const [id, part] = location.hash.slice(1).split('/');
