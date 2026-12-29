@@ -8,7 +8,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const play = v => { if (!still) v.play().catch(() => {}); };
 
 /* ── 화면 전환: #vanta, #vanta/ai, #projects 처럼 주소로 바로 연결됩니다 ── */
-const cases = ['vanta', 'bone-breaker', 'lafo', 'projectjw'];
+const cases = ['vanta', 'lafo', 'bone-breaker'];
 let current = '';
 function route() {
   const [id, part] = location.hash.slice(1).split('/');
@@ -111,7 +111,7 @@ function addLoop(box, id, start, end, hero) {
 /* 첫 화면: 플레이 영상 3:08–3:33, 보스1 사망 → 보스2 등장 */
 const heroBox = $('.hero-media');
 addLoop(heroBox, 'B68eSuKJCgo', 188, 213, true);
-/* VANTA 카드와 상세 페이지 머리: 3:42–3:54, 보스2 스킬 */
+/* 카드와 상세 페이지 머리: VANTA 3:42–3:54 보스2 스킬, Bone Breaker 0:55–1:12 전투 */
 $$('.yt-loop[data-loop]').forEach(el => { const [id, a, b] = el.dataset.loop.split(','); addLoop(el, id, a, b, false); });
 function heroPlay() { loops.forEach(loopSync); }
 function heroStop() { loops.forEach(L => L.player && L.player.pauseVideo && L.player.pauseVideo()); }
@@ -131,16 +131,14 @@ if (canYT) {
 }
 
 /* ── 스크롤하면 내용이 아래에서 올라오며 나타납니다 ── */
-const rvSel = '.hero-copy > *, .about-text > *, .points li, .card, #projects > h2, .feature, .mini, #skills > h2, .net-lead, .stack > div, .contact h2, .contact .btns, .case-head > *, .doc > section > *';
+const rvSel = '.about > *, .career-in, #projects > h2, .feature, .mini, #skills > h2, .net-lead, .stack > div, .doc > section > *';
 const rvObs = new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { e.target.classList.add('in'); rvObs.unobserve(e.target); }
-}), { rootMargin: '0px 0px -8% 0px' });
+}), { rootMargin: '0px 0px 25% 0px' });
 function reveal(root) {
   if (still) return;
   $$(rvSel, root).forEach(el => {
     if (el.classList.contains('rv')) return;
-    const sib = [...el.parentElement.children].filter(c => c.matches(rvSel));
-    el.style.setProperty('--d', Math.min(sib.indexOf(el), 4) * 0.07 + 's');
     el.classList.add('rv');
     rvObs.observe(el);
   });
@@ -195,7 +193,7 @@ $$('.pipe').forEach(runPipe);
 
 /* ── 핵심만 보기 팝업: 카드와 상세 페이지의 내용을 그대로 가져다 씁니다 ── */
 const pop = $('#pop');
-const order = $$('[data-pop]').map(b => b.dataset.pop);
+const order = $$('.feature:not([hidden]) [data-pop]').map(b => b.dataset.pop);
 function openPop(id) {
   stopVideo();
   const card = $(`[data-pop="${id}"]`).closest('.feature');
@@ -223,48 +221,67 @@ $$('[data-pop]').forEach(b => b.addEventListener('click', () => openPop(b.datase
 pop.onclick = e => { if (e.target === pop) pop.close(); };
 pop.onclose = () => pop.replaceChildren();
 
-/* ── 판단 로직 체험 (거리·가중치·쿨다운은 설명용 값) ── */
+/* ── 판단 로직 체험: 행동 값은 게임의 Boss2 프리팹에 저장된 값입니다. 판단 한 번을 3초로 셉니다 ── */
 const actions = [
-  { name: '연타', min: 0, max: 1.5, weight: 5, cool: 1, shape: 'fan' },
-  { name: '강타', min: 0, max: 1.5, weight: 3, cool: 2, shape: 'line' },
-  { name: '회전참', min: 3, max: 6, weight: 4, cool: 1, shape: 'circle' },
+  { name: '제자리 연타', min: 0, max: .8, hp: 1, cool: 0, weight: 5, shape: 'fan' },
+  { name: '제자리 회전참', min: 0, max: .1, hp: .4, cool: 10, weight: 3, shape: 'spin' },
+  { name: '추격 연타', min: .8, max: 1.2, hp: 1, cool: 3, weight: 3, shape: 'fan' },
+  { name: '돌진 강타', min: 4, max: 100, hp: 1, cool: 3, weight: 5, shape: 'line' },
+  { name: '순보 회전참', min: 3, max: 100, hp: .7, cool: 7, weight: 3, shape: 'circle' },
+  { name: '회피 검격', min: 0, max: 1.5, hp: 1, cool: 5, weight: 5, shape: 'line' },
+  { name: '회피 난격', min: 0, max: 1.5, hp: .9, cool: 5, weight: 3, shape: 'fan' },
 ];
-let last = null, turn = 0;
-const ready = {};
-const dist = $('#dist');
+const extra = { name: '압박 콤보', min: 1.5, max: 5, hp: 1, cool: 3, weight: 2, shape: 'fan', added: true };
+const TURN = 3;
+let last = null, now = 0;
+const used = new Map();
+const dist = $('#dist'), hp = $('#hp');
 const why = a => {
   const d = +dist.value;
   if (d < a.min || d > a.max) return '거리 밖';
-  if (a === last) return '직전 행동';
-  if ((ready[a.name] || 0) > turn) return '쿨다운';
+  if (hp.value / 100 > a.hp) return '체력 조건';
+  if (used.has(a) && now - used.get(a) < a.cool) return '쿨다운';
   return '';
 };
+/* 직전 행동은 가중치가 0. 남은 후보가 그것뿐이면 게임처럼 그대로 다시 고릅니다 */
 function pool() {
-  const ok = actions.filter(a => !why(a));
-  const sum = ok.reduce((s, a) => s + a.weight, 0);
-  return { ok, sum };
+  const ok = actions.filter(a => !why(a)).map(a => ({ a, w: a === last ? 0 : a.weight }));
+  return { ok, sum: ok.reduce((s, x) => s + x.w, 0) };
 }
 function draw(shape) {
   const d = +dist.value, bx = 70, y = 135, px = bx + 26 + d * 36;
   $('#distv').textContent = d.toFixed(1);
+  $('#hpv').textContent = hp.value + '%';
   $('#boss').style.transform = `translate(${bx}px, ${y}px)`;
   $('#player').style.transform = `translate(${px}px, ${y}px)`;
   $('#tele').innerHTML = {
     fan: `<path d="M${bx} ${y}L${bx + 92} ${y - 52}A106 106 0 0 1 ${bx + 92} ${y + 52}Z"/>`,
     line: `<rect x="${bx}" y="${y - 15}" width="${Math.max(95, px - bx + 25)}" height="30"/>`,
+    spin: `<ellipse cx="${bx}" cy="${y}" rx="58" ry="36"/>`,
     circle: `<ellipse cx="${px}" cy="${y}" rx="58" ry="36"/>`,
     all: `<ellipse cx="180" cy="135" rx="158" ry="93"/>`,
-    move: `<path d="M${bx + 18} ${y + 30}H${px - 12}l-9-7m9 7l-9 7" style="fill:none"/>`,
+    move: `<path d="M${bx + 18} ${y + 30}H${Math.max(bx + 34, px - 12)}l-9-7m9 7l-9 7" style="fill:none"/>`,
   }[shape] || '';
-  const { sum } = pool();
+  const { ok, sum } = pool();
   $('#cands').innerHTML = actions.map(a => {
-    const w = why(a), p = w ? 0 : Math.round(a.weight / sum * 100);
-    return `<li><span>${a.name}</span><i style="--p:${p}%"></i><em>${w || p + '%'}</em></li>`;
+    const c = ok.find(x => x.a === a);
+    const p = c ? (sum ? Math.round(c.w / sum * 100) : c === ok[0] ? 100 : 0) : 0;
+    const state = why(a) || (c.w || !sum ? p + '%' : '직전 행동');
+    return `<li class="${c ? 'can' : ''}${a.added ? ' new' : ''}"><span>${a.name}</span><i style="--p:${p}%"></i><em>${state}</em></li>`;
   }).join('');
+  $('#count').textContent = actions.length + '개';
 }
-dist.oninput = () => draw();
+dist.oninput = hp.oninput = () => draw();
+$('#addAct').onclick = e => {
+  const on = !actions.includes(extra);
+  on ? actions.push(extra) : actions.splice(actions.indexOf(extra), 1);
+  e.target.textContent = on ? '목록에서 빼기' : '목록에 추가';
+  e.target.setAttribute('aria-pressed', on);
+  $('#say').textContent = on ? '압박 콤보를 추가했습니다. 판단 코드는 그대로이고 목록만 늘었습니다.' : '압박 콤보를 뺐습니다.';
+  draw();
+};
 $('#think').onclick = () => {
-  turn++;
+  now += TURN;
   let text, shape;
   if ($('#aoe').checked) { text = '광역기. 예약된 스킬을 가장 먼저 실행합니다.'; shape = 'all'; $('#aoe').checked = false; last = null; }
   else if ($('#nohit').checked) { text = '심판의 낫. 무피격 10초 조건이 행동 후보보다 앞섭니다.'; shape = 'circle'; $('#nohit').checked = false; last = null; }
@@ -273,13 +290,13 @@ $('#think').onclick = () => {
     if (!ok.length) { text = '거리 좁히기. 조건에 맞는 공격이 없어 기본 행동을 고릅니다.'; shape = 'move'; last = null; }
     else {
       let r = Math.random() * sum;
-      const a = ok.find(x => (r -= x.weight) < 0) || ok[0];
+      const { a } = ok.find(x => (r -= x.w) <= 0) || ok[ok.length - 1];
       text = `${a.name}. 후보 ${ok.length}개 중 가중치로 골랐습니다.`;
-      shape = a.shape; last = a; ready[a.name] = turn + a.cool + 1;
+      shape = a.shape; last = a; used.set(a, now);
     }
   }
-  $('#say').textContent = text;
   draw(shape);
+  $('#say').textContent = text;
   const demo = $('#demo');
   demo.classList.add('think');
   setTimeout(() => demo.classList.remove('think'), 350);
